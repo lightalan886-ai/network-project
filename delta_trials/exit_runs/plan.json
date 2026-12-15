@@ -1,0 +1,9 @@
+{
+  "base_config": "../switch_runs/config.json",
+  "dev_seeds": [25,36], "formal_seeds": [61,84],
+  "exit_rules": {"old":[2,0],"streak3":[3,0],"streak4":[4,0],"pool8":[8,35],"pool16":[16,70]},
+  "rule_format": "第一项为完整轮数；第二项为零时要求每轮至少 5 个空闲，正值表示最近这些轮累计空闲数的下限。",
+  "selection": "按开发种子在 main 的整条轨迹 over5 均值最小选取，同值取列表中先出现者。看正式集前写入 frozen.json。",
+  "primary": "新种子 main，逐种子计算对照减候选的 over5 百分点差；旧版、固定二分和固定轮询三项配对 95% t 区间下界均大于零才称同时胜出。",
+  "formal_controls": ["old","bisect","round_robin","alarm_rr"]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "switch-v1",
+  "nodes": 8, "K": 20, "epsilon": 0.05, "model_load": 0.5,
+  "window": 64, "entry_idle_fraction_strictly_below": 0.25,
+  "exit_idle_nodes_per_frame": 5, "exit_consecutive_frames": 2,
+  "warmup": 1000, "observe": 6000, "transition_window": 128,
+  "dev_seed_range": [25, 36], "formal_seed_range": [37, 60],
+  "methods": ["random","bisect","random_switch","bisect_switch","round_robin","alarm_rr"],
+  "scenarios": {
+    "main": [[1,2000,0.5],[2001,4000,0.8],[4001,6000,0.5]],
+    "medium": [[1,6000,0.5]], "heavy": [[1,6000,0.8]],
+    "burst": [[1,2000,0.5],[2001,2032,0.8],[2033,4000,0.5],[4001,4032,0.8],[4033,6000,0.5]],
+    "near": [[1,2000,0.5],[2001,4000,0.6],[4001,6000,0.5]]
+  },
+  "initial_state": "cold", "feedback": "reliable", "handoff_slots": 0,
+  "rng": "GNU Octave twister; rand(N,L), rand(N,L), rand(1,L)",
+  "primary_scenario": "main", "primary_method": "bisect_switch",
+  "primary_comparators": ["bisect","round_robin"],
+  "primary_rule": "Both paired 95% t intervals (df=23) for comparator minus primary over5 must have lower bounds above zero."
+}

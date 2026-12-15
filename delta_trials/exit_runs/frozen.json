@@ -1,0 +1,25 @@
+{
+  "selected": "pool16",
+  "dev_over5": {
+    "old": 0.046375,
+    "streak3": 0.043541666666666666,
+    "streak4": 0.04377951388888889,
+    "pool8": 0.04372743055555556,
+    "pool16": 0.04269444444444445
+  },
+  "methods": [
+    "old",
+    "bisect",
+    "round_robin",
+    "alarm_rr",
+    "pool16"
+  ],
+  "exit_rule": [
+    16,
+    70
+  ],
+  "formal_seeds": [
+    61,
+    84
+  ]
+}

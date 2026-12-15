@@ -1,0 +1,3 @@
+[submodule "delta_medium_access"]
+	path = delta_medium_access
+	url = https://github.com/signetlabdei/delta_medium_access.git
