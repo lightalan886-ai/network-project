@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>独立与区域报警对照</title><style>body{max-width:1160px;margin:auto;padding:20px;font:16px/1.7 system-ui;color:#15324b}select{font:inherit;padding:6px;margin:4px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:6px 10px;border-bottom:1px solid #dae4ea}td:first-child{text-align:left}th{position:sticky;top:0;background:#15324b;color:white}section{max-height:500px;overflow:auto}tr:hover{background:#e6f4ef}b,.hl{color:#007569;font-weight:bold}svg{max-width:100%}#note{background:#edf6f6;padding:12px}</style>
+<h1>独立报警与区域报警</h1>
+<p>比较相同负载下的两种告警来源。每个点 20 个种子，误差指标为槽末 AoII 超过 5 的节点时隙占比 V(5)，越低越好。图表单位为 %。</p>
+<select id="scene"><option value="region">区域报警</option><option value="iid">独立报警</option></select>
+<select id="axis"><option>固定 20 节点，改变负载</option><option>固定负载 0.50，改变节点数</option></select>
+<select id="type"><option>主实验</option><option>消融实验</option></select><div id="plot"></div><section id="main"></section>
+<h2>单点复核</h2>选择横轴值 <select id="point"></select><p id="note"></p><section id="detail"></section>
+<details><summary>展开逐种子结果（8101–8120）</summary><section id="seeds"></section></details>
+<h2>怎样读这些实验</h2><p>原论文 8 种方法采用复现参数表，组员只保留 BI。新版先二分，累计两次失败且学习通过验证才扫描。旧版全局二分仅改变单组失败后的候选范围。跳过前置二分仅在允许扫描时首次失败就扫描。全程随机重传保留自学习扫描和多失败组轮询，将所有二分探测替换为 DELTA 概率重传。BI 不使用学习分组。</p>
+<p>节点每槽边际触发概率 λ = ρ/N。独立场景各节点独立触发。区域场景每 5 个节点组成一个物理区域，每区每槽以 0.3λ/0.6 的概率出现共同事件，区内各节点以 0.6 的概率响应。另有独立触发概率 0.7λ/(1−0.3λ)。发送组始终为 5 组，每组 N/5 个节点。算法看不到物理分区。</p>
+<p>每次预热 1 万槽、统计 20 万槽，单包擦除 5%，理想公共反馈。每个种子下所有方法共享到达与擦除输入。差值为新版减对照，单位为百分点，区间采用 20 个成对差值的 95% t 区间，未做多重比较校正。胜指新版 V(5) 更低。两个横轴共用 N=20、ρ=0.50 的交点。Windows 下运行 python run.py 后运行 python report.py 可重建。需要 .NET Framework 4.x 和 Python 3.10+。</p>
+<script>
+const [S,A,Z]=DATAJSON,$=s=>document.getElementById(s),fmt=x=>(+x).toFixed(4)
+function table(h,r){return '<table><thead><tr>'+h.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+r.map(row=>'<tr>'+row.map(a=>'<td class="'+(a==='新版'?'hl':'')+'">'+a+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function render(reset){
+let n=$('axis').selectedIndex,ab=$('type').selectedIndex,axis=n?'N':'rho',sel=x=>x.scene==$('scene').value&&(n?x.rho===.5:x.N===20),s=S.filter(sel),xs=Array.from(new Set(s.map(x=>x[axis]))).sort((a,b)=>a-b),ids=ab?[7,8,12,11,10,9]:[0,1,2,3,4,5,6,7,8,9],get=(x,i)=>s.find(t=>t[axis]==x&&t.label===A[i])
+if(reset){$('point').innerHTML=xs.map(x=>'<option>'+x+'</option>').join('');$('point').value=n?'20':'0.3'}
+let x=+$('point').value,ref=get(x,8)
+$('main').innerHTML=table([axis,...ids.map(i=>A[i])],xs.map(v=>[v,...ids.map(i=>fmt(get(v,i).V5))]))
+$('note').textContent='N = '+ref.N+'，ρ = '+ref.rho+'，单节点每槽触发概率 '+fmt(100*ref.lambda_node)+'%。新版平均每次运行启动扫描 '+get(x,9).scans+' 次。'
+$('detail').innerHTML=table(['方法','V(5) %','标准差','V(0) %','差值','95% 区间','胜 / 平 / 负'],ids.map(i=>{let r=get(x,i);return [r.label,fmt(r.V5),fmt(r.sd),fmt(r.V0),fmt(r.diff_pp),fmt(r.low)+' 至 '+fmt(r.high),r.wins+' / '+r.ties+' / '+(20-r.wins-r.ties)]}))
+$('seeds').innerHTML=table(['种子',...ids.map(i=>A[i])],Z.filter(sel).filter(t=>t[axis]==x).map(t=>[t.seed,...ids.map(i=>fmt(t[A[i]]))]))
+let show=ab?[8,12,11,10,9]:[1,7,8,9],max=Math.ceil(Math.max(...xs.flatMap(v=>show.map(i=>get(v,i).V5)))/4)*4,svg='<svg viewBox="0 0 1100 320">',X=j=>60+990*j/(xs.length-1)
+for(let j=0;j<=4;j++)svg+='<text x="6" y="'+(275-55*j)+'">'+j*max/4+'</text><path stroke="#d8e5e6" d="M60 '+(270-55*j)+'h990"/>'
+xs.forEach((v,j)=>{if(n||j%3==0||j==xs.length-1)svg+='<text text-anchor="middle" x="'+X(j)+'" y="299">'+v+'</text>'})
+show.forEach((i,j)=>{let c=['#385277','#b54926','#7861bf','#917400','#00816a'][i==9?4:j];svg+='<text fill="'+c+'" x="'+(65+205*j)+'" y="25">'+A[i]+'</text><polyline fill="none" stroke="'+c+'" stroke-width="3" stroke-dasharray="'+(i===9?'7 4':'none')+'" points="'+xs.map((v,t)=>X(t)+','+(270-220*get(v,i).V5/max)).join(' ')+'"/>'})
+$('plot').innerHTML=svg+'</svg>'}
+document.querySelectorAll('select').forEach(e=>e.onchange=()=>render(e.id==='axis'));render(true)
+</script>

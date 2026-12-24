@@ -1,0 +1,19 @@
+using System;
+class Check {
+ static void Main(){
+ foreach(int n in new int[]{10,20,30,40,50}){
+ var nodes=new Feedback[n];var groups=new ulong[n][];
+ for(int i=0;i<n;i++){nodes[i]=new Feedback(n,false);groups[i]=new ulong[5];}
+ var rng=new Random(8101);
+ for(int t=0;t<1024;t++){
+ ulong ids=0;int start=5*rng.Next(n/5);
+ for(int j=0;j<5;j++) if(rng.NextDouble()<0.8)ids|=1UL<<(j+start);
+ if(ids==0)ids=1UL<<start;
+ for(int i=0;i<n;i++){
+ nodes[i].Finish(ids,groups[i],false,false,true,t);
+ if(nodes[i].Enabled!=nodes[0].Enabled)throw new Exception();
+ for(int g=0;g<5;g++)if(groups[i][g]!=groups[0][g])throw new Exception();
+ }}
+ if(nodes[0].Opens==0)throw new Exception();
+ Console.WriteLine(n+" nodes: "+nodes[0].Opens+" enabled blocks, identical");
+ }}}
